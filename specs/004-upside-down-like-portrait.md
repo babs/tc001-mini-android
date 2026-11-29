@@ -10,7 +10,7 @@ The camera plugs into the phone's USB port, at the bottom edge. Held upside down
 
 ## Solution
 
-Upside down, the app turns as a whole, like a normal app in reversed portrait: the picture at the user's top, next to the USB port and the camera, the readouts below it, the buttons and the slider at the bottom, every label readable. Sideways (90°, 270°) and upright nothing changes.
+Upside down, the app turns as a whole, like a normal app in reversed portrait: the picture at the user's top, next to the USB port and the camera, the readouts below it, the buttons and the slider at the bottom, every label readable. Sideways (90°, 270°) and upright nothing changes (sideways superseded by spec 005: reversed portrait too).
 
 ## Scope
 
