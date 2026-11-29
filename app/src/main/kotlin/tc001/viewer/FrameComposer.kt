@@ -84,8 +84,8 @@ class FrameComposer {
 
     /**
      * Draws celsius plane [t] in colour range [r] lo..hi, turned clockwise by [quarterTurns] x 90 degrees
-     * and [mirror]ed, with the [spots] tracked on the raw plane and every number from [r], laid out for a phone
-     * turned by [phone] quarters, and returns that layout's bitmap ([pictureSize]), reused across calls.
+     * and [mirror]ed, with the [spots] tracked on the raw plane and every number from [r], laid out to be shown
+     * turned back by [screen] quarters, and returns that layout's bitmap ([pictureSize]), reused across calls.
      */
     fun compose(
         t: FloatArray,
@@ -95,11 +95,11 @@ class FrameComposer {
         spots: Extremes?,
         quarterTurns: Int,
         mirror: Boolean,
-        phone: Int,
+        screen: Int,
     ): Bitmap {
-        val bitmap = if (phone % 2 != 0) sideways else upright
-        canvas = if (phone % 2 != 0) sidewaysCanvas else uprightCanvas
-        val left = thermalLeft(phone)
+        val bitmap = if (screen % 2 != 0) sideways else upright
+        canvas = if (screen % 2 != 0) sidewaysCanvas else uprightCanvas
+        val left = thermalLeft(screen)
         orient(t, quarterTurns, mirror, oriented)
         bitmap.setPixels(renderer.render(oriented, r.lo, r.hi, palette, strength), 0, side, left, 0, side, side)
 
@@ -118,7 +118,7 @@ class FrameComposer {
         }
         canvas.restore()
         if (bitmap === sideways) {
-            verticalScale(bitmap, bandLeft(phone), r, palette)
+            verticalScale(bitmap, bandLeft(screen), r, palette)
             return bitmap
         }
 

@@ -53,15 +53,17 @@ class OrientationTest {
     }
 
     @Test
-    fun onlyUpsideDownTheScreenGoesToReversedPortrait() { // 004-AC1, 004-AC2
-        assertEquals("upside down: reversed portrait", 2, screenRotation(2))
-        for (turns in listOf(0, 1, 3)) assertEquals("turns $turns: portrait as in spec 003", 0, screenRotation(turns))
+    fun aTurnedPhoneShowsReversedPortrait() { // 004-AC1, 005-AC1: the picture on the USB port edge
+        for (turns in 1..3) assertEquals("turns $turns: reversed portrait", 2, screenRotation(turns))
+        assertEquals("upright: portrait", 0, screenRotation(0))
     }
 
     @Test
-    fun contentTurnsOnlyByWhatTheScreenHasNotTurned() { // 004-AC1, 004-AC2
+    fun contentTurnsOnlyByWhatTheScreenHasNotTurned() { // 004-AC1, 005-AC1
         assertEquals("upside down in reversed portrait: nothing turned twice", 0, screenTurns(2, screenRotation(2)))
-        for (phone in listOf(0, 1, 3)) assertEquals("phone $phone in portrait: as in spec 003", phone, screenTurns(phone, screenRotation(phone)))
+        assertEquals("upright in portrait", 0, screenTurns(0, screenRotation(0)))
+        assertEquals("90° in reversed portrait: a quarter the other way", 3, screenTurns(1, screenRotation(1)))
+        assertEquals("270° in reversed portrait", 1, screenTurns(3, screenRotation(3)))
         // A landscape display reads Display.getRotation() 1 with the phone at 270°, 3 at 90°: nothing left to turn.
         assertEquals(0, screenTurns(3, 1))
         assertEquals(0, screenTurns(1, 3))
@@ -116,22 +118,24 @@ class OrientationTest {
     }
 
     @Test
-    fun sidewaysTheThermalImageKeepsItsPortraitPlaceAndTheBandLandsAtTheBottom() { // 003-AC8
-        // The live view turns the picture back by -90 x turns about the centres: picture (x, y) to screen.
-        fun toScreen(x: Float, y: Float, turns: Int): Pair<Float, Float> {
-            val (w, h) = pictureSize(turns)
-            return if (turns == 1) y to w - x else h - y to x
+    fun sidewaysTheThermalImageKeepsItsPortraitPlaceAndTheBandLandsAtTheBottom() { // 003-AC8, 005-AC1
+        // The live view turns the picture back by -90 x screen turns about the centres: picture (x, y) to screen.
+        fun toScreen(x: Float, y: Float, screen: Int): Pair<Float, Float> {
+            val (w, h) = pictureSize(screen)
+            return if (screen == 1) y to w - x else h - y to x
         }
         val side = SIZE * SCALE
-        for (turns in listOf(1, 3)) {
-            val left = thermalLeft(turns)
-            val bandCentre = bandLeft(turns) + BAND / 2f
-            assertTrue("turns $turns: band and thermal image side by side", bandLeft(turns) + BAND == left || left + side == bandLeft(turns))
-            assertEquals("turns $turns: the band is on the portrait bottom edge", PICTURE_HEIGHT - BAND / 2f, toScreen(bandCentre, side / 2f, turns).second, 0f)
-            // The thermal image's corners land on the portrait thermal square, 0..side on both axes.
+        for (phone in listOf(1, 3)) for (rotation in listOf(0, screenRotation(phone))) {
+            val screen = screenTurns(phone, rotation)
+            val left = thermalLeft(screen)
+            val bandCentre = bandLeft(screen) + BAND / 2f
+            val at = "phone $phone, rotation $rotation"
+            assertTrue("$at: band and thermal image side by side", bandLeft(screen) + BAND == left || left + side == bandLeft(screen))
+            assertEquals("$at: the band is on the screen's bottom edge", PICTURE_HEIGHT - BAND / 2f, toScreen(bandCentre, side / 2f, screen).second, 0f)
+            // The thermal image's corners land on the screen's thermal square, 0..side on both axes.
             for ((x, y) in listOf(0f to 0f, side.toFloat() to side.toFloat())) {
-                val (sx, sy) = toScreen(left + x, y, turns)
-                assertTrue("turns $turns: ($x, $y) on screen at ($sx, $sy)", sx in 0f..side.toFloat() && sy in 0f..side.toFloat())
+                val (sx, sy) = toScreen(left + x, y, screen)
+                assertTrue("$at: ($x, $y) on screen at ($sx, $sy)", sx in 0f..side.toFloat() && sy in 0f..side.toFloat())
             }
         }
         assertEquals("upright the thermal image stays at the left edge", 0, thermalLeft(0))
