@@ -299,7 +299,7 @@ class MainActivity : Activity() {
         // RECEIVER_NOT_EXPORTED is API 33; the system still delivers its USB broadcasts to a non-exported receiver.
         registerReceiver(receiver, filter, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) RECEIVER_NOT_EXPORTED else 0)
         requested = requestedOrientation
-        // A kept request (relaunch, process death) stands for upside down: draw for it until a reading, none while flat.
+        // A kept request (relaunch, process death) stands for a turned phone: draw upside down until a reading, none while flat.
         if (requested == ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT) {
             phone = 2
             turn(2)
@@ -623,7 +623,7 @@ class MainActivity : Activity() {
             readouts.fill(p)
             filled = true
         }
-        val view = composer.compose(p.shown, readouts, s.palette, s.smoothing, p.spots, pictureTurns(s.quarterTurns, s.mirror, turns), s.mirror, turns)
+        val view = composer.compose(p.shown, readouts, s.palette, s.smoothing, p.spots, pictureTurns(s.quarterTurns, s.mirror, turns), s.mirror, screen)
         live.show(view, screen)
         rec?.draw(view)
         if (photoRequested) {

@@ -22,14 +22,14 @@ fun turnedBox(width: Int, height: Int, turns: Int) = if (turns % 2 != 0) height 
 /** The composed picture's width and height for a phone turned by [turns] quarters: the scale band below upright, beside sideways (003-AC10). */
 fun pictureSize(turns: Int) = turnedBox(PICTURE_WIDTH, PICTURE_HEIGHT, turns)
 
-/** Left edge of the thermal image in the picture for [turns]: at 90° the band is on the user's left, the phone's portrait bottom edge (003-AC8). */
-fun thermalLeft(turns: Int) = if (turns.mod(4) == 1) BAND else 0
+/** Left edge of the thermal image in a picture shown turned back by [screen] quarters ([screenTurns]): the band on the screen's bottom edge (003-AC8). */
+fun thermalLeft(screen: Int) = if (screen.mod(4) == 1) BAND else 0
 
-/** Left edge of the sideways scale band in the picture for [turns]: beside the thermal image, on the phone's portrait bottom edge (003-AC8). */
-fun bandLeft(turns: Int) = if (turns.mod(4) == 1) 0 else PICTURE_WIDTH
+/** Left edge of the sideways scale band in a picture shown turned back by [screen] quarters: beside the thermal image, on the screen's bottom edge (003-AC8). */
+fun bandLeft(screen: Int) = if (screen.mod(4) == 1) 0 else PICTURE_WIDTH
 
-/** Display rotation in quarters to ask for a picture drawn for [turns]: reversed portrait upside down (004-AC1), else portrait (004-AC2). */
-fun screenRotation(turns: Int) = if (turns.mod(4) == 2) 2 else 0
+/** Display rotation in quarters to ask for a picture drawn for [turns]: reversed portrait whenever the phone is turned (004-AC1, 005-AC1), else portrait. */
+fun screenRotation(turns: Int) = if (turns.mod(4) == 0) 0 else 2
 
 /**
  * Quarters to turn on-screen content drawn for [phone] once the display is at Display.getRotation() [rotation]: what the
